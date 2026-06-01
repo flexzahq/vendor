@@ -1,0 +1,96 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 168 20% 97%;
+    --foreground: 220 20% 10%;
+    --card: 0 0% 100%;
+    --card-foreground: 220 20% 10%;
+    --primary: 174 32% 42%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 168 15% 94%;
+    --secondary-foreground: 220 10% 35%;
+    --muted: 168 12% 92%;
+    --muted-foreground: 220 8% 46%;
+    --accent: 174 28% 90%;
+    --accent-foreground: 174 32% 32%;
+    --destructive: 0 72% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 168 14% 88%;
+    --input: 168 12% 94%;
+    --ring: 174 32% 42%;
+    --radius: 0.875rem;
+    --mint: 168 38% 90%;
+    --mint-dark: 174 32% 32%;
+    --gradient-header: linear-gradient(135deg, hsl(168 38% 92%) 0%, hsl(168 20% 97%) 50%, hsl(0 0% 100%) 100%);
+    --sidebar-gradient: linear-gradient(180deg, hsl(0 0% 100%) 0%, hsl(168 20% 98%) 100%);
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    margin: 0;
+    background-color: hsl(var(--background));
+    background-image: radial-gradient(at 20% 0%, hsl(174 32% 42% / 0.08) 0px, transparent 50%),
+      radial-gradient(at 80% 20%, hsl(168 38% 75% / 0.12) 0px, transparent 45%);
+    background-attachment: fixed;
+  }
+
+  #root {
+    @apply min-h-svh w-full;
+  }
+}
+
+@layer components {
+  .page-container {
+    @apply mx-auto w-full max-w-7xl px-4 py-5 md:px-8 md:py-8;
+  }
+
+  .web-card {
+    @apply rounded-2xl border border-white/60 bg-card shadow-card backdrop-blur-sm transition-all duration-300 ease-out;
+  }
+
+  .web-card-interactive {
+    @apply rounded-2xl border border-white/60 bg-card shadow-card backdrop-blur-sm transition-all duration-300 ease-out hover:-translate-y-0.5 hover:shadow-lg;
+  }
+
+  .nav-pill-active {
+    @apply relative bg-primary text-primary-foreground shadow-md;
+  }
+
+  .input-web {
+    @apply h-11 rounded-xl border border-border bg-white px-4 text-sm shadow-sm transition-all duration-200 placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/20;
+  }
+
+  .ticket-scallop {
+    padding-bottom: 10px;
+    mask-image: radial-gradient(circle at 50% 100%, transparent 7px, black 7px);
+    mask-size: 18px 100%;
+    mask-repeat: repeat-x;
+    mask-position: bottom center;
+  }
+}
+
+@layer utilities {
+  .animate-fade-up {
+    animation: fade-up 0.5s ease-out backwards;
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.4s ease-out;
+  }
+
+  .stagger-1 { animation-delay: 0.05s; }
+  .stagger-2 { animation-delay: 0.1s; }
+  .stagger-3 { animation-delay: 0.15s; }
+  .stagger-4 { animation-delay: 0.2s; }
+}
