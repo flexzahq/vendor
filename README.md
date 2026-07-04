@@ -1,4 +1,4 @@
-# Queba Vendor Portal
+# Flexza Vendor Portal
 
 Responsive web portal for clinic and doctor staff to manage the daily queue, patients, bookings, and clinic profile. Built as a **frontend-only** prototype: no backend API — mock data drives the UI, with selected settings persisted in the browser via `localStorage`.
 
@@ -31,8 +31,8 @@ Responsive web portal for clinic and doctor staff to manage the daily queue, pat
 
 ```bash
 # Clone the repository
-git clone https://github.com/Hardikkareliya/queba-vendor.git
-cd queba-vendor
+git clone https://github.com/flexzahq/vendor.git
+cd vendor
 
 # Install dependencies
 npm install
