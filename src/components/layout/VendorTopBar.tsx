@@ -1,33 +1,38 @@
-import { Bell, Search } from 'lucide-react'
-import { Link, useLocation } from 'react-router-dom'
-import { AvatarButton } from '@/components/AvatarButton'
-import { useProfileMenu } from '@/contexts/ProfileMenuContext'
-import { cn } from '@/lib/utils'
-import { notifications } from '@/mocks/data'
+import { Bell, Search } from "lucide-react";
+import { Link, useLocation } from "react-router-dom";
+import { AvatarButton } from "@/components/AvatarButton";
+import { useProfileMenu } from "@/contexts/ProfileMenuContext";
+import { cn } from "@/lib/utils";
 
 const pageMeta: Record<string, { title: string; subtitle: string }> = {
-  '/clinic': {
-    title: 'Dashboard',
-    subtitle: 'Overview of your clinic performance today',
+  "/clinic": {
+    title: "Dashboard",
+    subtitle: "Overview of your clinic performance today",
   },
-  '/token': {
-    title: 'Queue Management',
-    subtitle: 'Manage tokens, skip, and complete patients in real time',
+  "/token": {
+    title: "Queue Management",
+    subtitle: "Manage tokens, skip, and complete patients in real time",
   },
-  '/notifications': {
-    title: 'Notifications',
-    subtitle: 'Recent token bookings and clinic activity',
+  "/notifications": {
+    title: "Notifications",
+    subtitle: "Messages from Flexza HQ",
   },
-  '/patients': {
-    title: 'Patients',
-    subtitle: 'Directory of all registered patients',
+  "/patients": {
+    title: "Patients",
+    subtitle: "Directory with full visit history",
   },
-}
+  "/settings": {
+    title: "Settings",
+    subtitle: "Queue, clinic profile & support",
+  },
+};
 
 export function VendorTopBar() {
-  const { pathname } = useLocation()
-  const { openProfile } = useProfileMenu()
-  const meta = pageMeta[pathname] ?? { title: 'Queba', subtitle: 'Clinic portal' }
+  const { pathname } = useLocation();
+  const { openProfile } = useProfileMenu();
+  const meta = pathname.startsWith("/settings")
+    ? pageMeta["/settings"]
+    : (pageMeta[pathname] ?? { title: "Flexza", subtitle: "Clinic portal" });
 
   return (
     <header className="sticky top-0 z-30 hidden border-b border-border/60 bg-white/75 backdrop-blur-xl md:block">
@@ -52,15 +57,10 @@ export function VendorTopBar() {
           <Link
             to="/notifications"
             className={cn(
-              'relative flex h-10 w-10 items-center justify-center rounded-xl border border-border/80 bg-white/90 text-muted-foreground transition-all duration-200 hover:border-primary/30 hover:text-primary hover:shadow-soft',
+              "relative flex h-10 w-10 items-center justify-center rounded-xl border border-border/80 bg-white/90 text-muted-foreground transition-all duration-200 hover:border-primary/30 hover:text-primary hover:shadow-soft",
             )}
           >
             <Bell className="h-5 w-5" />
-            {notifications.length > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
-                {notifications.length}
-              </span>
-            )}
           </Link>
 
           <AvatarButton

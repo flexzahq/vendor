@@ -1,25 +1,28 @@
-import { cn } from '@/lib/utils'
-import { useVendorProfile } from '@/contexts/VendorProfileContext'
+import { cn } from "@/lib/utils";
+import { useStaffAuth } from "@/contexts/StaffAuthContext";
+import { initialsFromName } from "@/lib/staff";
 
-interface AvatarButtonProps {
-  onClick?: () => void
-  className?: string
-}
+type Props = {
+  onClick?: () => void;
+  className?: string;
+};
 
-export function AvatarButton({ onClick, className }: AvatarButtonProps) {
-  const { initials } = useVendorProfile()
+export function AvatarButton({ onClick, className }: Props) {
+  const { session } = useStaffAuth();
+  const initials = session
+    ? initialsFromName(session.staffName, session.staffMobile)
+    : "FX";
 
   return (
     <button
       type="button"
       onClick={onClick}
       className={cn(
-        'flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90',
+        "flex items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground",
         className,
       )}
-      aria-label="Open profile menu"
     >
       {initials}
     </button>
-  )
+  );
 }

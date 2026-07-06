@@ -1,15 +1,17 @@
-import { Home, Bell, Users, Hash } from 'lucide-react'
-import { NavLink } from 'react-router-dom'
+import { Home, Users, Hash, Settings2 } from 'lucide-react'
+import { NavLink, useLocation } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 
 const navItems = [
   { to: '/clinic', label: 'Home', icon: Home },
   { to: '/token', label: 'Token', icon: Hash },
-  { to: '/notifications', label: 'Alerts', icon: Bell },
   { to: '/patients', label: 'Patients', icon: Users },
+  { to: '/settings', label: 'Settings', icon: Settings2 },
 ]
 
 export function VendorBottomNav() {
+  const { pathname } = useLocation()
+
   return (
     <nav className="fixed bottom-0 left-0 right-0 z-40 border-t border-border/60 bg-white/90 pb-safe backdrop-blur-xl md:hidden">
       <div className="mx-auto flex max-w-lg items-center justify-around px-2 py-2">
@@ -17,26 +19,31 @@ export function VendorBottomNav() {
           <NavLink
             key={to}
             to={to}
-            className={({ isActive }) =>
-              cn(
+            className={({ isActive }) => {
+              const active =
+                isActive || (to === '/settings' && pathname.startsWith('/settings'))
+              return cn(
                 'flex min-w-[64px] flex-col items-center gap-0.5 rounded-2xl px-3 py-2 text-[11px] font-semibold transition-all duration-300',
-                isActive ? 'text-primary' : 'text-muted-foreground',
+                active ? 'text-primary' : 'text-muted-foreground',
               )
-            }
+            }}
           >
-            {({ isActive }) => (
+            {({ isActive }) => {
+              const active =
+                isActive || (to === '/settings' && pathname.startsWith('/settings'))
+              return (
               <>
                 <span
                   className={cn(
                     'flex h-10 w-10 items-center justify-center rounded-2xl transition-all duration-300',
-                    isActive && 'bg-primary text-primary-foreground shadow-soft scale-105',
+                    active && 'bg-primary text-primary-foreground shadow-soft scale-105',
                   )}
                 >
-                  <Icon className="h-5 w-5" strokeWidth={isActive ? 2.5 : 2} />
+                  <Icon className="h-5 w-5" strokeWidth={active ? 2.5 : 2} />
                 </span>
                 {label}
               </>
-            )}
+            )}}
           </NavLink>
         ))}
       </div>

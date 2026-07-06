@@ -1,12 +1,15 @@
 import { useNavigate } from 'react-router-dom'
 import { ArrowLeft, FileText, Globe, Share2, Star } from 'lucide-react'
-import { QuebaLogo } from '@/components/QuebaLogo'
+import { FlexzaLogo } from '@/components/FlexzaLogo'
+import { useSettingsEmbedded } from '@/hooks/use-settings-embedded'
 
 export default function Help() {
   const navigate = useNavigate()
+  const embedded = useSettingsEmbedded()
 
   return (
-    <div className="min-h-svh bg-[#F9F9F9] pb-8">
+    <div className={embedded ? "pb-4" : "min-h-svh bg-[#F9F9F9] pb-8"}>
+      {!embedded && (
       <header className="px-4 py-4">
         <button
           type="button"
@@ -17,9 +20,10 @@ export default function Help() {
           <ArrowLeft className="h-5 w-5" />
         </button>
       </header>
+      )}
 
-      <main className="flex flex-col items-center px-6 text-center">
-        <QuebaLogo size="lg" className="mb-8" />
+      <main className={`flex flex-col items-center text-center ${embedded ? "px-2" : "px-6"}`}>
+        <FlexzaLogo size="lg" className="mb-8" />
 
         <div className="mb-10 h-40 w-full max-w-xs">
           <svg viewBox="0 0 200 120" className="h-full w-full text-primary" aria-hidden>
@@ -32,7 +36,7 @@ export default function Help() {
         <div className="w-full max-w-sm space-y-6">
           {[
             { label: 'Call Us', value: '+91 96626 43155' },
-            { label: 'Mail us', value: 'connect@queba.com' },
+            { label: 'Mail us', value: 'flexzahq@gmail.com' },
             { label: 'Reach us', value: '9662643155' },
           ].map(({ label, value }) => (
             <div key={label}>

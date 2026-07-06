@@ -1,36 +1,84 @@
-import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Shield, Clock, Users } from 'lucide-react'
-import { QuebaLogo } from '@/components/QuebaLogo'
-import { Input } from '@/components/ui/input'
-import { Button } from '@/components/ui/button'
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { Clock, Loader2, Shield, Users } from "lucide-react";
+import { FlexzaLogo } from "@/components/FlexzaLogo";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { toast } from "sonner";
+import {
+  authErrorMessage,
+  requestStaffOtp,
+  verifyStaffLogin,
+} from "@/lib/auth";
+import { useStaffAuth } from "@/contexts/StaffAuthContext";
+import { openTodaySession } from "@/lib/staff";
 
 const features = [
-  { icon: Users, text: 'Manage patient queue in real time' },
-  { icon: Clock, text: 'Estimated wait & token analytics' },
-  { icon: Shield, text: 'Secure clinic staff portal' },
-]
+  { icon: Users, text: "Manage patient queue in real time" },
+  { icon: Clock, text: "Estimated wait & token analytics" },
+  { icon: Shield, text: "Secure clinic staff portal" },
+];
 
 export default function Login() {
-  const navigate = useNavigate()
-  const [showPassword, setShowPassword] = useState(false)
+  const navigate = useNavigate();
+  const { setSession } = useStaffAuth();
+  const [mobile, setMobile] = useState("");
+  const [otp, setOtp] = useState("");
+  const [devOtp, setDevOtp] = useState<string | null>(null);
+  const [step, setStep] = useState<"mobile" | "otp">("mobile");
+  const [busy, setBusy] = useState(false);
 
-  const handleLogin = (e: React.FormEvent) => {
-    e.preventDefault()
-    navigate('/clinic')
-  }
+  const rawMobile = mobile.replace(/\D/g, "").slice(-10);
+
+  const handleSendOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (rawMobile.length !== 10) {
+      toast.error("Enter a valid 10-digit mobile number");
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await requestStaffOtp(rawMobile);
+      setDevOtp(result.devOtp ?? null);
+      setStep("otp");
+      toast.success("OTP sent to your mobile");
+    } catch (err) {
+      toast.error(authErrorMessage(err instanceof Error ? err.message : ""));
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const handleVerify = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (otp.trim().length < 4) {
+      toast.error("Enter the OTP");
+      return;
+    }
+    setBusy(true);
+    try {
+      const session = await verifyStaffLogin(rawMobile, otp);
+      setSession(session);
+      await openTodaySession(session.doctorId);
+      navigate(session.profileComplete ? "/clinic" : "/complete-profile");
+    } catch (err) {
+      toast.error(authErrorMessage(err instanceof Error ? err.message : ""));
+    } finally {
+      setBusy(false);
+    }
+  };
 
   return (
     <div className="flex min-h-svh">
       <div className="relative hidden flex-1 flex-col justify-between overflow-hidden bg-primary p-12 text-primary-foreground lg:flex">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.15),transparent_50%)]" />
-        <QuebaLogo className="relative z-10 [&_span]:text-white" />
+        <FlexzaLogo variant="horizontal-white" size="lg" className="relative z-10" />
         <div className="relative z-10 max-w-md animate-fade-up">
           <h1 className="text-4xl font-bold leading-tight tracking-tight">
             Run your clinic queue from the browser
           </h1>
           <p className="mt-4 text-lg text-primary-foreground/85">
-            Queba helps doctors and staff manage tokens, patients, and
+            Flexza helps doctors and staff manage tokens, patients, and
             notifications — without the chaos of a physical waiting line.
           </p>
           <ul className="mt-10 space-y-4">
@@ -45,66 +93,82 @@ export default function Login() {
           </ul>
         </div>
         <p className="relative z-10 text-sm text-primary-foreground/70">
-          © Queba Clinic Portal
+          © Flexza Clinic Portal
         </p>
       </div>
 
       <div className="flex flex-1 flex-col justify-center bg-background px-6 py-10 sm:px-12 lg:max-w-xl lg:px-16">
         <div className="mx-auto w-full max-w-md animate-fade-up">
           <div className="mb-8 lg:hidden">
-            <QuebaLogo size="lg" />
+            <FlexzaLogo size="lg" />
           </div>
-          <h2 className="text-3xl font-bold tracking-tight">Login</h2>
+          <h2 className="text-3xl font-bold tracking-tight">
+            {step === "mobile" ? "Login" : "Verify OTP"}
+          </h2>
           <p className="mt-2 text-muted-foreground">
-            Sign in to your clinic dashboard
+            {step === "mobile"
+              ? "Sign in with your registered mobile number"
+              : `Enter OTP sent to ${rawMobile}`}
           </p>
 
-          <form onSubmit={handleLogin} className="mt-8 space-y-5">
-            <div>
-              <label className="mb-1.5 block text-sm font-medium">
-                Email or mobile
-              </label>
-              <Input
-                type="text"
-                placeholder="Email address or mobile number"
-                defaultValue="nikulagrawat@gmail.com"
-                className="input-web h-12"
-              />
-            </div>
-            <div>
-              <label className="mb-1.5 block text-sm font-medium">Password</label>
-              <div className="relative">
+          {step === "mobile" ? (
+            <form onSubmit={(e) => void handleSendOtp(e)} className="mt-8 space-y-5">
+              <div>
+                <label className="mb-1.5 block text-sm font-medium">Mobile</label>
                 <Input
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="Password"
-                  defaultValue="password"
-                  className="input-web h-12 pr-12"
+                  type="tel"
+                  placeholder="10-digit mobile number"
+                  value={mobile}
+                  onChange={(e) =>
+                    setMobile(e.target.value.replace(/\D/g, "").slice(0, 10))
+                  }
+                  className="input-web h-12"
+                  disabled={busy}
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 rounded-lg p-1 text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground"
-                >
-                  {showPassword ? (
-                    <EyeOff className="h-5 w-5" />
-                  ) : (
-                    <Eye className="h-5 w-5" />
-                  )}
-                </button>
               </div>
-            </div>
-            <div className="text-right">
-              <button
+              <Button type="submit" size="lg" className="w-full" disabled={busy}>
+                {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : "Send OTP"}
+              </Button>
+            </form>
+          ) : (
+            <form onSubmit={(e) => void handleVerify(e)} className="mt-8 space-y-5">
+              {devOtp ? (
+                <p className="rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+                  Dev OTP: <strong>{devOtp}</strong>
+                </p>
+              ) : null}
+              <div>
+                <label className="mb-1.5 block text-sm font-medium">OTP</label>
+                <Input
+                  type="text"
+                  inputMode="numeric"
+                  placeholder="4-digit OTP"
+                  value={otp}
+                  onChange={(e) =>
+                    setOtp(e.target.value.replace(/\D/g, "").slice(0, 4))
+                  }
+                  className="input-web h-12 tracking-[0.4em]"
+                  disabled={busy}
+                />
+              </div>
+              <Button type="submit" size="lg" className="w-full" disabled={busy}>
+                {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : "Login now"}
+              </Button>
+              <Button
                 type="button"
-                className="text-sm font-medium text-primary transition-colors hover:underline"
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                  setStep("mobile");
+                  setOtp("");
+                  setDevOtp(null);
+                }}
+                disabled={busy}
               >
-                Forgot password?
-              </button>
-            </div>
-            <Button type="submit" size="lg" className="w-full">
-              Login now
-            </Button>
-          </form>
+                Back
+              </Button>
+            </form>
+          )}
 
           <div className="mt-8 flex items-center justify-center gap-2 text-sm text-muted-foreground">
             <span>No account?</span>
@@ -114,18 +178,8 @@ export default function Login() {
               </Button>
             </Link>
           </div>
-
-          <p className="mt-10 text-center text-xs text-muted-foreground">
-            <button type="button" className="hover:text-foreground">
-              Privacy Policy
-            </button>
-            {' · '}
-            <Link to="/help" className="hover:text-foreground">
-              Contact us
-            </Link>
-          </p>
         </div>
       </div>
     </div>
-  )
+  );
 }
